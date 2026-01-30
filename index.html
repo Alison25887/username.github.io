@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>neizvestev.dev</title>
+
+<!-- TELEGRAM PREVIEW -->
+<meta property="og:title" content="neizvestev.dev">
+<meta property="og:description" content="Ласкаво просимо на мою сторінку">
+<meta property="og:image" content="https://alexdev.github.io/preview.jpg">
+<meta property="og:url" content="https://alexdev.github.io">
+<meta property="og:type" content="website">
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050b1f;
+    font-family: monospace;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* ТЕКСТ */
+.title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translate(-150px, 150px);
+    color: white;
+    font-size: 46px;
+    text-align: center;
+    opacity: 0;
+    animation: diagonal 2.5s ease-out forwards;
+    text-shadow:
+        0 0 10px rgba(255,255,255,0.6),
+        0 0 30px rgba(255,255,255,0.3);
+    z-index: 3;
+}
+
+@keyframes diagonal {
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) translate(0, 0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<canvas id="snow"></canvas>
+
+<div class="title">
+Ласкаво просимо в<br>
+<strong>neizvestev.dev</strong>
+</div>
+
+<script>
+// MATRIX
+const mCanvas = document.getElementById("matrix");
+const mCtx = mCanvas.getContext("2d");
+
+mCanvas.width = window.innerWidth;
+mCanvas.height = window.innerHeight;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const fontSize = 14;
+const columns = mCanvas.width / fontSize;
+const drops = Array.from({length: columns}).fill(1);
+
+function drawMatrix() {
+    mCtx.fillStyle = "rgba(5,11,31,0.1)";
+    mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+
+    mCtx.fillStyle = "#00ffcc";
+    mCtx.font = fontSize + "px monospace";
+
+    drops.forEach((y, i) => {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        mCtx.fillText(text, i * fontSize, y * fontSize);
+
+        if (y * fontSize > mCanvas.height && Math.random() > 0.975)
+            drops[i] = 0;
+
+        drops[i]++;
+    });
+}
+
+setInterval(drawMatrix, 50);
+
+// SNOW
+const sCanvas = document.getElementById("snow");
+const sCtx = sCanvas.getContext("2d");
+
+sCanvas.width = window.innerWidth;
+sCanvas.height = window.innerHeight;
+
+let snowflakes = Array.from({length: 150}, () => ({
+    x: Math.random() * sCanvas.width,
+    y: Math.random() * sCanvas.height,
+    r: Math.random() * 2 + 1,
+    d: Math.random() * 1
+}));
+
+function drawSnow() {
+    sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+    sCtx.fillStyle = "white";
+    sCtx.beginPath();
+
+    snowflakes.forEach(f => {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d + 0.5;
+        if (f.y > sCanvas.height) {
+            f.y = 0;
+            f.x = Math.random() * sCanvas.width;
+        }
+    });
+
+    sCtx.fill();
+}
+
+setInterval(drawSnow, 25);
+
+window.addEventListener("resize", () => {
+    mCanvas.width = sCanvas.width = window.innerWidth;
+    mCanvas.height = sCanvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
